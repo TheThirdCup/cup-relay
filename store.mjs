@@ -293,6 +293,11 @@ export async function repository({ repo, token, key,
     return row ? readFile(pathFor(id), row) : null;
   }
 
+  async function handoffIds() {
+    await validateRepo();
+    return [...recordRows(await directory())].filter(([,row])=>validFile(row)).map(([id])=>id);
+  }
+
   async function list() {
     await validateRepo();
     const entries = recordRows(await directory());
@@ -464,5 +469,5 @@ export async function repository({ repo, token, key,
     if (entry) await updateIndex({ ...entry, sha });
   }
 
-  return { list, put, catalog, get, readOutline, writeOutline, verify: validateRepo };
+  return { list, put, catalog, get, handoffIds, readOutline, writeOutline, verify: validateRepo };
 }

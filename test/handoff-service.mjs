@@ -80,3 +80,30 @@ test('manual and timed handoff preserve independence and idempotence',async t=>{
   assert.equal(switched.settings.repo,'example/other');assert.equal(switched.githubReady,false);
   assert.deepEqual((await a.dispatch('history')).records,[]);
 });
+
+test('opening uncached history fetches three bodies; only explicit sync fetches the full list',async t=>{
+  let saved,now=Date.parse('2026-01-01T00:00:00Z'),opens=0,fullReads=0;
+  const gets=[];
+  const records=Array.from({length:8},(_,i)=>({id:i.toString(16).padStart(32,'0'),project:'note',author:'测试',device:'Mac',date:new Date(now+i*1000).toISOString(),body:`交接 ${i}`}));
+  const app=createHandoff({readRecord:async()=>saved,modifyRecord:async (_,fn)=>{saved=await fn(saved);}}, {now:()=>now,repository:async()=>{
+    opens++;
+    return {handoffIds:async()=>records.map(({id})=>id),catalog:async()=>({entries:records.map(({id,author,date})=>({id,author,date})),unreadable:0}),get:async id=>{gets.push(id);return records.find(r=>r.id===id);},list:async()=>{fullReads++;return records;}};
+  }});
+  t.after(app.dispose);
+  assert.deepEqual((await app.dispatch('openHistory')).records,[]);
+  assert.equal(opens,0);
+  await app.dispatch('saveSettings',{repo:'sample-owner/relay-data',readMinutes:5});await app.dispatch('newKey');
+  const latest=records.slice(-3).reverse();
+  assert.deepEqual((await app.dispatch('openHistory')).records,latest);
+  assert.deepEqual(gets,latest.map(r=>r.id));
+  await app.dispatch('openHistory');await app.dispatch('history');assert.equal(opens,1);
+  assert.equal((await app.dispatch('probeHistory')).hasNew,false);
+  records.push({...records[0],id:'a'.repeat(32),date:new Date(now+10000).toISOString()});
+  assert.equal((await app.dispatch('probeHistory')).hasNew,true);
+  assert.equal(gets.length,3);assert.equal(fullReads,0);
+  assert.equal((await app.dispatch('check')).records.length,9);
+  assert.equal((await app.dispatch('probeHistory')).hasNew,false);
+  now+=300001;await app.tick();
+  assert.equal(fullReads,1);assert.equal((await app.dispatch('history')).records.length,9);
+  assert.equal(gets.length,6);
+});

@@ -29,8 +29,9 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
   const dictionaries = {
     en: {
       title: 'Cup Relay handoff', intro: 'Hand off personal work between two computers.',
-      history: 'History', settings: 'This device', refresh: 'Refresh cache', sync: 'Sync', syncHelp: 'Fetch the latest handoffs from GitHub.',
+      history: 'History', settings: 'This device', refresh: 'Refresh cache', sync: 'Sync', syncHelp: 'Starts with the latest 3 handoffs. Sync to load older history.',
       syncing: 'Syncing…', syncStatus: 'Fetching handoffs from GitHub…',
+      newHandoffs: 'New handoffs',
       project: 'Legacy project', note: 'Note',
        noRecords: 'No decrypted records yet.', records: 'Decrypted records', unreadable: 'Unreadable records',
        pageSize: 'Per page', historyPages: 'History pages', previousPage: 'Previous', nextPage: 'Next',
@@ -79,8 +80,9 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     },
     zh: {
       title: '续杯交接', intro: '在两台电脑之间交接个人工作。',
-      history: '历史记录', settings: '本机设置', refresh: '刷新本地缓存', sync: '同步', syncHelp: '从 GitHub 拉取最新交接。',
+      history: '历史记录', settings: '本机设置', refresh: '刷新本地缓存', sync: '同步', syncHelp: '首次只载入最新 3 条，点「同步」查看更早记录。',
       syncing: '同步中…', syncStatus: '正在从 GitHub 拉取交接…',
+      newHandoffs: '有新交接',
       project: '旧记录项目', note: '便签',
        noRecords: '暂无已解密的记录。', records: '已解密记录', unreadable: '无法读取的记录',
        pageSize: '每页条数', historyPages: '历史记录分页', previousPage: '上一页', nextPage: '下一页',
@@ -162,6 +164,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
      .cup-handoff .cup-sync-heading{display:grid;gap:4px}.cup-handoff .cup-sync-meta{font-size:12px}
      .cup-handoff .cup-sync{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-inline-size:7em;white-space:nowrap}
      .cup-handoff .cup-syncing:disabled{opacity:1;cursor:progress}
+     .cup-handoff .cup-sync-badge{font-size:11px;line-height:1.4;padding:2px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
      .cup-handoff .cup-spinner{flex:none;animation:cup-relay-sync-spin .8s linear infinite}
      @keyframes cup-relay-sync-spin{to{transform:rotate(360deg)}}
      @media(prefers-reduced-motion:reduce){.cup-handoff .cup-spinner{animation:none}}
@@ -287,7 +290,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       };
     }, null, true, method === 'check');
     R.useEffect(() => {
-      void load('history', true);
+      void load('openHistory', true);
       return () => { const controller = active.current; active.current = null; controller?.abort(); };
     }, []);
     R.useEffect(() => {
@@ -300,6 +303,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     const canRefreshHistory = view === 'history' && status?.configured === true;
     R.useEffect(() => {
       if (!canRefreshHistory) return;
+      let lastProbe = -Infinity;
       const timer = setInterval(async () => {
         if (document.visibilityState !== 'visible' || active.current || background.current) return;
         const controller = new AbortController();
@@ -308,6 +312,11 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
           // These are Host cache reads, not GitHub checks, and never write settings.
           const [records, fresh] = await Promise.all([rpc('history', {}, controller.signal), rpc('status', {}, controller.signal)]);
           if (!controller.signal.aborted && Array.isArray(records.records)) { setHistory(records); setStatus(fresh); }
+          if (!controller.signal.aborted && Date.now()-lastProbe>=60_000) {
+            lastProbe=Date.now();
+            const probed=await rpc('probeHistory',{},controller.signal);
+            if(!controller.signal.aborted)setStatus(probed);
+          }
         } catch {
           // Leave visible data intact; explicit Refresh reports an error to the user.
         } finally {
@@ -315,7 +324,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
         }
       }, 20_000);
       return () => { clearInterval(timer); background.current?.abort(); background.current = null; };
-    }, [canRefreshHistory]);
+    }, [canRefreshHistory,status?.settings?.repo]);
 
     function saveSettings(event, confirmed = false) {
       event?.preventDefault();
@@ -476,6 +485,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
                    h('circle',{cx:12,cy:12,r:9,opacity:.22}),h('path',{d:'M12 3a9 9 0 0 1 9 9'}))
                : h('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
                    h('path',{d:'M20 4v5h-5M4 20v-5h5M4.9 9a7.5 7.5 0 0 1 12.5-3L20 9M4 15l2.6 3a7.5 7.5 0 0 0 12.5-3'}))),
+             status?.hasNew && h('span',{className:'cup-sync-badge',role:'status'},t('newHandoffs')),
              button('refresh', () => load('history', !status, 'refreshed')))),
         h('p', { className: 'cup-muted cup-sync-meta', role:'status' }, syncing ? t('syncStatus') : `${t('lastCheck')}: ${displayDate(status?.checked,status?.settings?.timeZone) || t('never')}`),
         Number.isInteger(unreadable) && unreadable > 0 && h('p', { className: 'cup-muted' }, `${t('unreadable')}: ${unreadable}`)),
@@ -538,7 +548,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
            active.current.abort(); active.current=null; setBusy(false);
          }
         clearSecrets(); setConfirmSettings(''); setNotice(null); setView(key);
-        if (key === 'history' && !history) void load('history', !status);
+         if (key === 'history') void load('openHistory', !status);
         if (key === 'outline') void loadOutline();
        }, { key, disabled: busy && !revealing.current, 'aria-current': view === key ? 'page' : undefined }))),
        h('div', { className: 'cup-stack' }, busy && !syncing && h('div', { role: 'status', className: 'cup-stack' },

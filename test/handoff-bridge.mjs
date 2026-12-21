@@ -122,7 +122,7 @@ test('rejects unknown dispatch names, invalid envelopes and large requests', asy
 
 test('passes only documented UI operations and their args to the Host', async () => {
   const f = fixture();
-  const methods = ['status', 'history', 'check', 'checkAuth', 'newKey', 'revealKey', 'saveSettings','readOutline','publishOutline'];
+  const methods = ['status', 'history', 'openHistory', 'probeHistory', 'check', 'checkAuth', 'newKey', 'revealKey', 'saveSettings','readOutline','publishOutline'];
   const args = {project: 'demo'};
   for (const method of methods) {
     assert.equal((await f.request({body: {method, args}})).status, 200);

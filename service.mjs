@@ -77,6 +77,7 @@ export function createHandoff(credentials, opts = {}) {
   const open = opts.repository || repository;
   const controller = new AbortController();
   let queue = Promise.resolve(), cached = [], unreadable = 0, checked = null, error = '', githubReady = false, clock, nextRead = 0, ticking = false, outline='unknown';
+  let seenIds=null, hasNew=false;
   async function load() {
     const r = await credentials.readRecord(ref);
     if(r?.kind !== 'grant') return {settings:{...defaults},key:'',token:'',drafts:[],published:[]};
@@ -86,7 +87,7 @@ export function createHandoff(credentials, opts = {}) {
   async function save(value) { await credentials.modifyRecord(ref, async () => ({kind:'grant',payload:value})); }
   const configured = s => !!(s.key&&s.settings.repo);
   function status(s) {
-    return {configured:configured(s),keySaved:!!s.key,githubReady,settings:s.settings,checked,error,unreadable,outline};
+    return {configured:configured(s),keySaved:!!s.key,githubReady,settings:s.settings,checked,error,unreadable,outline,hasNew};
   }
   function history(s) {
     return {records:cached,unreadable};
@@ -125,7 +126,8 @@ export function createHandoff(credentials, opts = {}) {
   }
   async function check(s, signal=controller.signal) {
     let skipped = 0;
-    const repo = await connect(s,()=>{skipped++;},signal);
+    const unavailableIds=[];
+    const repo = await connect(s,({id})=>{skipped++;unavailableIds.push(id);},signal);
     const read = await repo.list();
     signal.throwIfAborted();
     const seen = new Set();
@@ -135,7 +137,29 @@ export function createHandoff(credentials, opts = {}) {
     }
     if(repo.readOutline)try {await readOutline(repo);}catch {signal.throwIfAborted();}
     cached = fresh.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date) || a.id.localeCompare(b.id));
+    seenIds=new Set([...read.map(x=>x?.id),...unavailableIds]);hasNew=false;
     unreadable = skipped; checked = new Date(now()).toISOString(); error = ''; githubReady=true;
+    return history(s);
+  }
+  async function checkLatest(s) {
+    const repo=await connect(s);
+    const result=await repo.catalog();
+    const entries=result.entries.slice().sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.id.localeCompare(b.id));
+    const previous=new Map(cached.map(x=>[x.id,x]));
+    let skipped=result.unreadable;
+    for(const entry of entries.slice(0,3)) {
+      const raw=await repo.get(entry.id);
+      try {
+        const item=record(raw);
+        guard(item.id===entry.id&&item.author===entry.author&&item.date===entry.date,'CATALOG_CHANGED');
+        previous.set(item.id,item);
+      } catch {skipped++;previous.delete(entry.id);}
+    }
+    controller.signal.throwIfAborted();
+    cached=entries.flatMap(entry=>previous.has(entry.id)?[previous.get(entry.id)]:[]);
+    // Establish an initial baseline without treating unloaded old history as new.
+    if(seenIds===null && skipped===0)seenIds=new Set(entries.map(x=>x.id));
+    unreadable=skipped;checked=new Date(now()).toISOString();error='';githubReady=true;
     return history(s);
   }
   const same = (a,b) => ['project','author','device','body','done','remaining','next','branch','commit'].every(k=>a?.[k]===b[k]);
@@ -155,6 +179,17 @@ export function createHandoff(credentials, opts = {}) {
       }
       case 'status': return status(s);
       case 'history': return history(s);
+      case 'probeHistory': {
+        if(!configured(s))return status(s);
+        const repo=await connect(s);
+        const ids=await repo.handoffIds();
+        if(seenIds===null)seenIds=new Set(ids);
+        hasNew=ids.some(id=>!seenIds.has(id));
+        return status(s);
+      }
+      case 'openHistory':
+        if(!configured(s)||cached.length||checked)return history(s);
+        try {return await checkLatest(s);}catch(e){githubReady=false;error=safeError(e.code||e.message);throw Error(error.replace('草稿未丢弃。',''));}
       case 'readOutline': return withOutline(s,method,args);
       case 'publishOutline': return withOutline(s,method,args);
       case 'saveSettings': {
@@ -163,7 +198,7 @@ export function createHandoff(credentials, opts = {}) {
         guard(typeof key==='string' && (key==='' || (keyPattern.test(key)&&Buffer.from(key,'base64url').toString('base64url')===key)),'交接密钥格式不对；请使用续杯生成的密钥。');
         const shifted = key!==s.key||setup.repo!==s.settings.repo;
         s = {...s,settings:setup,key,published:shifted?[]:s.published,outgoing:shifted?null:(s.outgoing??null)};
-        await save(s); if(shifted) {cached=[];unreadable=0;checked=null;githubReady=false;outline='unknown';} error=''; schedule(s); return status(s);
+        await save(s); if(shifted) {cached=[];seenIds=null;hasNew=false;unreadable=0;checked=null;githubReady=false;outline='unknown';} error=''; schedule(s); return status(s);
       }
       case agentSend: {
         guard(configured(s),'请先设置共享交接密钥。');
@@ -179,6 +214,7 @@ export function createHandoff(credentials, opts = {}) {
           // Persist the ID before PUT so an explicit retry can verify an uncertain commit.
           await save({...s,outgoing:item});
           await repo.put(item.id,item);
+          seenIds?.add(item.id);
           await save({...s,outgoing:null,published:[...s.published.filter(x=>x.project!=='note'),item]});
           cached=[item,...cached.filter(x=>x.id!==item.id)]; githubReady=true; error='';
           return {state:'published',id:item.id,date:item.date};
@@ -243,7 +279,7 @@ export function createHandoff(credentials, opts = {}) {
       const s=await load(); if(!configured(s)) return;
       if(nextRead && nextRead<=now()) {
         nextRead=now()+60000*s.settings.readMinutes;
-        try {await check(s);}catch(e){githubReady=false;error=safeError(e.code||e.message);}
+        try {await checkLatest(s);}catch(e){githubReady=false;error=safeError(e.code||e.message);}
       }
     }); }finally {ticking=false;}
   }

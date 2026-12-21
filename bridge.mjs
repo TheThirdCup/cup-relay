@@ -2,7 +2,7 @@
 export const HANDOFF_RPC_PATH = '/cup-relay-handoff/rpc';
 
 const MAX_REQUEST_BYTES = 128 * 1024;
-const METHODS = new Set(['status', 'history', 'check', 'checkAuth', 'newKey', 'revealKey', 'saveSettings','readOutline','publishOutline']);
+const METHODS = new Set(['status', 'history', 'openHistory', 'probeHistory', 'check', 'checkAuth', 'newKey', 'revealKey', 'saveSettings','readOutline','publishOutline']);
 const DESKTOP_COOKIE = /^dsh-desktop-session=[A-Za-z0-9_-]{43}$/u;
 const LOOPBACK = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1']);
 const INVALID = '交接请求格式不正确。';

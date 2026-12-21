@@ -148,6 +148,11 @@ export function createHandoff(credentials, opts = {}) {
         guard(!s.key,'本机已有共享密钥，不会覆盖。');
         const key=newKey(); await save({...s,key}); return {key};
       }
+      case 'revealKey': {
+        guard(args.confirmed===true && Object.keys(args).length===1,'请先确认显示共享密钥。');
+        guard(typeof s.key==='string' && keyPattern.test(s.key) && Buffer.from(s.key,'base64url').toString('base64url')===s.key,'请先设置共享交接密钥。');
+        return {key:s.key};
+      }
       case 'status': return status(s);
       case 'history': return history(s);
       case 'readOutline': return withOutline(s,method,args);

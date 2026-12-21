@@ -1,6 +1,6 @@
 {
   "name": "dsh-cup-relay-handoff",
-  "version": "0.10.0-beta.11",
+  "version": "0.10.0-beta.12",
   "description": "Encrypted personal-work handoffs for DeepSeek Harness Desktop",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/TheThirdCup/cup-relay.git" },

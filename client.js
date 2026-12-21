@@ -39,7 +39,8 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       busy: 'Working…', initial: 'Loading local handoffs…', refreshed: 'Local history refreshed.', checked: 'Check complete.',
       saved: 'Device settings saved.',
       authorization: 'Shared key', authInfo: 'Generate and save a key on the first device. On the other device, enter the same key and save. Keep the key private.',
-      device: 'Device name', key: 'Enter an existing shared key', secretHelp: 'Leave blank to keep the saved key. Once you hide a generated key or leave this page, you can only retrieve it from your own copy.',
+       device: 'Device name', key: 'Enter an existing shared key', secretHelp: 'Leave blank to keep the saved key.',
+       reveal: 'Use the saved key on a new device', revealQuestion: 'Show the saved key for 60 seconds? Stop screen sharing first. On the new device, save the same key and private repository in Cup Relay settings. Do not share the key in chat.', confirmReveal: 'Show saved key',
       generate: 'Generate and save a shared key', generated: 'Saved shared key', hideKey: 'Hide key',
       newKeyQuestion: 'Generate and save a shared key on this device?',
       replaceKeyQuestion: 'Replace the saved shared key with the key you entered? Older records will still require their original key.', replaceKey: 'Confirm key replacement',
@@ -86,7 +87,8 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       busy: '处理中…', initial: '正在读取本地交接记录…', refreshed: '本地记录已刷新。', checked: '检查完成。',
       saved: '本机设置已保存。',
       authorization: '共享密钥', authInfo: '在第一台设备生成并保存密钥，再到另一台设备输入同一密钥并保存。请妥善保管密钥。',
-      device: '设备名称', key: '输入已有共享密钥', secretHelp: '留空保留已保存的密钥。隐藏新生成的密钥或离开本页后，日后只能从你自己保留的副本取回。',
+       device: '设备名称', key: '输入已有共享密钥', secretHelp: '留空保留已保存的密钥。',
+       reveal: '给新设备使用现有密钥', revealQuestion: '在此屏幕上显示原密钥 60 秒？请先结束屏幕共享。到新设备的续杯设置里保存同一把密钥和同一个私库，不要把密钥发到聊天里。', confirmReveal: '确认显示原密钥',
       generate: '生成并保存共享密钥', generated: '已保存的共享密钥', hideKey: '隐藏密钥',
       newKeyQuestion: '在本机生成并保存共享密钥？',
       replaceKeyQuestion: '用刚输入的密钥替换已保存的共享密钥？旧记录仍需用原密钥读取。', replaceKey: '确认替换密钥',
@@ -176,14 +178,40 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     const [outline, setOutline] = R.useState(null);
     const [draft, setDraft] = R.useState(null);
     const active = R.useRef(null);
+    const revealing = R.useRef(false);
     const background = R.useRef(null);
     const keyInput = R.useRef(null);
+    const displayEpoch = R.useRef(0);
     const probedOutline = R.useRef('');
     const announce = (key, error = false, detail = '') => setNotice({ key, error, detail });
-    const clearSecrets = () => {
-      if (keyInput.current) keyInput.current.value = '';
+    const hideSecret = () => {
+      displayEpoch.current++;
       setGenerated('');
     };
+    const clearSecrets = () => {
+      hideSecret();
+      if (keyInput.current) keyInput.current.value = '';
+    };
+    R.useEffect(() => {
+      const hideOnLeave = () => {
+        hideSecret();
+        setConfirmSettings(current => current === 'reveal' ? '' : current);
+      };
+      const onVisibility = () => { if (document.visibilityState !== 'visible') hideOnLeave(); };
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('blur', hideOnLeave);
+      window.addEventListener('pagehide', hideOnLeave);
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('blur', hideOnLeave);
+        window.removeEventListener('pagehide', hideOnLeave);
+      };
+    }, []);
+    R.useEffect(() => {
+      if (!generated) return;
+      const timer = setTimeout(hideSecret, 60_000);
+      return () => clearTimeout(timer);
+    }, [generated]);
     async function run(task, success, clearNotice = true) {
       if (active.current) return;
       background.current?.abort();
@@ -278,16 +306,27 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     }
     function generateKey() {
       setConfirmSettings('');
+      const epoch=displayEpoch.current;
       return run(async call => {
         const result = await call('newKey');
         if (!sharedKey.test(text(result.key))) throw new Error('handoff key shape');
         return () => {
           if (keyInput.current) keyInput.current.value = '';
-          // A second RPC must not prevent the user from seeing the only display of a saved key.
-           setGenerated(result.key); setStatus(current => ({ ...current, keySaved: true, configured: !!current?.settings?.repo }));
+           if (epoch===displayEpoch.current && document.visibilityState==='visible') setGenerated(result.key);
+           setStatus(current => ({ ...current, keySaved: true, configured: !!current?.settings?.repo }));
           setHistory(null);
         };
       }, 'keySaved');
+    }
+    function revealKey() {
+      setConfirmSettings('');
+      const epoch=displayEpoch.current;
+      revealing.current=true;
+      return run(async call => {
+        const result = await call('revealKey', {confirmed:true});
+        if (!sharedKey.test(text(result.key))) throw new Error('handoff key shape');
+        return () => { if(epoch===displayEpoch.current && document.visibilityState==='visible') setGenerated(result.key); };
+      }).finally(() => {revealing.current=false;});
     }
     function checkAuth() {
       return run(async call => {
@@ -413,17 +452,20 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
             [...new Set([...zones,...(settings.timeZone==='system'?[]:[settings.timeZone])])].map(z=>h('option',{key:z,value:z},z==='Asia/Shanghai'?t('chinaZone'):z))))),
         h('section', { className: 'cup-card cup-stack' }, h('h2', null, t('authorization')), muted('authInfo'),
           field('key', h('input', { ref: keyInput, type: 'password', disabled: busy || !!confirmSettings, autoComplete: 'off', spellCheck: false })),
-           muted('secretHelp'), !confirmSettings && status?.keySaved === false && h('div', { className: 'cup-row' }, button('generate', () => setConfirmSettings('new'))),
-          generated && h('div', { className: 'cup-stack' }, field('generated', h('input', { readOnly: true, value: generated, autoComplete: 'off', spellCheck: false })),
-            h('div', { className: 'cup-row' }, button('hideKey', () => setGenerated(''))))),
+           muted('secretHelp'), !confirmSettings && !generated && status && h('div', { className: 'cup-row' }, status.keySaved
+             ? button('reveal', () => setConfirmSettings('reveal')) : button('generate', () => setConfirmSettings('new'))),
+           confirmSettings === 'reveal' && h('div', { className: 'cup-stack' }, h('p', { role: 'status' }, t('revealQuestion')),
+             h('div', { className: 'cup-row' }, button('confirmReveal', revealKey, { className: 'cup-accent' }), button('cancel', () => setConfirmSettings('')))),
+           generated && h('div', { className: 'cup-stack' }, field('generated', h('input', { readOnly: true, value: generated, autoComplete: 'off', spellCheck: false, 'data-lpignore': 'true' })),
+             h('div', { className: 'cup-row' }, button('hideKey', hideSecret, {disabled:false})))),
         h('details', { className: 'cup-card cup-timers' }, h('summary', null, t('timer')),
           h('div', { className: 'cup-stack' }, muted('timerHelp'),
             input('readMinutes', settings.readMinutes, update('readMinutes'), { type: 'number', min: 0, max: 1440, step: 1, disabled: busy || !!confirmSettings }))),
-        confirmSettings ? h('section', { className: 'cup-card cup-stack' },
+         confirmSettings === 'reveal' ? null : confirmSettings ? h('section', { className: 'cup-card cup-stack' },
           switching && h('p', null, t('changeRepoQuestion')), replacing && h('p', null, t('replaceKeyQuestion')),
-          confirmSettings === 'new' && h('p', null, t('newKeyQuestion')),
+           confirmSettings === 'new' && h('p', null, t('newKeyQuestion')),
           h('div', { className: 'cup-row' },
-            confirmSettings === 'new' ? button('confirmKey', generateKey, { className: 'cup-accent' })
+             confirmSettings === 'new' ? button('confirmKey', generateKey, { className: 'cup-accent' })
               : button(switching ? 'confirmRepo' : 'replaceKey', () => saveSettings(null, true), { className: 'cup-accent' }),
             button('cancel', () => setConfirmSettings(''))))
           : h('div', { className: 'cup-row' }, button('save', undefined, { type: 'submit', className: 'cup-accent', disabled: busy || !status })));
@@ -431,12 +473,15 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     return h('div', { className: 'cup-handoff' }, h('style', null, css), h('div', { className: 'cup-inner' },
       h('header', null, h('div', { className: 'cup-row cup-head' }, h(Cup), h('h1', null, t('title')),
         status && h('span', { className: 'cup-muted' }, t(status.configured ? 'configured' : 'notConfigured'))), muted('intro')),
-      h('nav', { className: 'cup-row cup-nav', 'aria-label': t('title') }, ['history', ...(status?.outline === 'present' ? ['outline'] : []), 'settings'].map(key => button(key, () => {
-        if (key === view) return;
+       h('nav', { className: 'cup-row cup-nav', 'aria-label': t('title') }, ['history', ...(status?.outline === 'present' ? ['outline'] : []), 'settings'].map(key => button(key, () => {
+         if (key === view) return;
+         if (revealing.current && active.current) {
+           active.current.abort(); active.current=null; setBusy(false);
+         }
         clearSecrets(); setConfirmSettings(''); setNotice(null); setView(key);
         if (key === 'history' && !history) void load('history', !status);
         if (key === 'outline') void loadOutline();
-      }, { key, 'aria-current': view === key ? 'page' : undefined }))),
+       }, { key, disabled: busy && !revealing.current, 'aria-current': view === key ? 'page' : undefined }))),
       h('div', { className: 'cup-stack' }, busy && h('div', { role: 'status', className: 'cup-stack' },
         h('p', { className: 'cup-muted' }, t(status ? 'busy' : 'initial')), h('progress', { 'aria-label': t('busy') })),
       notice && h('p', { role: notice.error ? 'alert' : 'status', className: notice.error ? 'cup-error' : 'cup-muted' },

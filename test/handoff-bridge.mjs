@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { HANDOFF_RPC_PATH, registerHandoffBridge } from '../bridge.mjs';
+import { createHandoff } from '../service.mjs';
+import { newKey } from '../store.mjs';
 
 const DESKTOP_COOKIE = `dsh-desktop-session=${'x'.repeat(43)}`; // fake fixture
 const trustedOwner = Object.freeze({principal: {kind: 'owner'}, signal: new AbortController().signal});
@@ -46,6 +48,20 @@ function fixture(dispatch) {
     },
   };
 }
+
+test('the saved key is returned only on confirmed local Desktop reveal, without a write or network', async t => {
+  const key=newKey();
+  let saved={kind:'grant',payload:{key,settings:{},drafts:[],published:[]}};
+  const app=createHandoff({readRecord:async()=>saved,modifyRecord:async()=>assert.fail('credential write')},{repository:async()=>assert.fail('network')});
+  t.after(app.dispose);
+  const f=fixture(app.dispatch);
+  const body={method:'revealKey',args:{confirmed:true}};
+  for(const peer of [null,tokenOwner]) {const denied=await f.request({peer,body});assert.equal(denied.status,403);assert.ok(!JSON.stringify(denied.body).includes(key));}
+  assert.equal((await f.request({body:{method:'revealKey',args:{}}})).status,400);
+  assert.ok(!JSON.stringify((await f.request({body:{method:'status',args:{}}})).body).includes(key));
+  const result=await f.request({body});assert.equal(result.headers['Cache-Control'],'no-store');assert.deepEqual(result.body,{ok:true,value:{key}});
+  saved=undefined;assert.equal((await f.request({body})).status,400);
+});
 
 test('effect owns one exact auth-required, global JSON route', async () => {
   const f = fixture();
@@ -106,7 +122,7 @@ test('rejects unknown dispatch names, invalid envelopes and large requests', asy
 
 test('passes only documented UI operations and their args to the Host', async () => {
   const f = fixture();
-  const methods = ['status', 'history', 'check', 'checkAuth', 'newKey', 'saveSettings','readOutline','publishOutline'];
+  const methods = ['status', 'history', 'check', 'checkAuth', 'newKey', 'revealKey', 'saveSettings','readOutline','publishOutline'];
   const args = {project: 'demo'};
   for (const method of methods) {
     assert.equal((await f.request({body: {method, args}})).status, 200);

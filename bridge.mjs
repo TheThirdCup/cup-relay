@@ -2,7 +2,7 @@
 export const HANDOFF_RPC_PATH = '/cup-relay-handoff/rpc';
 
 const MAX_REQUEST_BYTES = 128 * 1024;
-const METHODS = new Set(['status', 'history', 'check', 'checkAuth', 'newKey', 'saveSettings','readOutline','publishOutline']);
+const METHODS = new Set(['status', 'history', 'check', 'checkAuth', 'newKey', 'revealKey', 'saveSettings','readOutline','publishOutline']);
 const DESKTOP_COOKIE = /^dsh-desktop-session=[A-Za-z0-9_-]{43}$/u;
 const LOOPBACK = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1']);
 const INVALID = '交接请求格式不正确。';
@@ -26,6 +26,7 @@ const PUBLIC_ERRORS = new Set([
   '请输入 GitHub 项目地址或 owner/repo。', '请先设置共享交接密钥。', '本机已有共享密钥，不会覆盖。',
   '请输入存放交接的 GitHub 私有仓库。', '请先发布或丢弃待发草稿，再更换仓库或密钥。',
   '请选择有效的时区。',
+  '请先确认显示共享密钥。',
   '总纲已被更新，请加载最新版本再合并。', '无法读取或保存协作总纲，请检查网络、权限和共享密钥。', '请先读取要编辑的总纲版本。', '总纲不能包含本机密钥或令牌。', '总纲正文为空、过长或含疑似凭据。',
   '这份内容已发布，本机待发草稿保持不变。',
   '请先发布或丢弃待发草稿，再更换密钥。', '请确认这是个人项目，不含公司资料。', '待发草稿达到上限，请先处理已有草稿。',

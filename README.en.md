@@ -21,6 +21,8 @@ Enable Custom Plugin Indexes in DSH. In **Plugins → Discover → Add index sou
 3. Install and sign in with the [official GitHub CLI](https://cli.github.com/) on each device: `gh auth login --hostname github.com`. Make sure the account can read the repository and commit to its default branch. Do not paste a token into Cup Relay. Git over SSH does not sign you in to `gh`.
 4. Generate a random handoff key on one device and save the same key on the other using a secure channel you control. Do not share the key in chat, on GitHub, or through a memory system.
 
+**Add another device:** On any device with the key saved, open **Cup Relay → This device → Use the saved key on a new device** in the local DSH Desktop app. Confirm to show it for 60 seconds. Stop screen sharing first and transfer the same key using a secure channel you control. Leaving settings or switching the page to the background hides it. Do not generate a replacement: without the original key on a device or in a backup, older handoffs cannot be decrypted.
+
 ## Daily use
 
 - **Send:** Ask the agent to send a specific personal-work handoff to the other device. An explicit request authorizes that send; there is no second publish prompt. You can include project links or commit IDs you are allowed to share. Cup Relay does not scan project repositories.

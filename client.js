@@ -29,14 +29,16 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
   const dictionaries = {
     en: {
       title: 'Cup Relay handoff', intro: 'Hand off personal work between two computers.',
-      history: 'History', settings: 'This device', refresh: 'Refresh local history', check: 'Check now',
+      history: 'History', settings: 'This device', refresh: 'Refresh cache', sync: 'Sync', syncHelp: 'Fetch the latest handoffs from GitHub.',
+      syncing: 'Syncing…', syncStatus: 'Fetching handoffs from GitHub…',
       project: 'Legacy project', note: 'Note',
-      noRecords: 'No decrypted records yet.', records: 'Decrypted records', unreadable: 'Unreadable records',
-       lastCheck: 'Last check', never: 'Not checked yet', configured: 'Ready', notConfigured: 'Set up a private repository and shared key',
+       noRecords: 'No decrypted records yet.', records: 'Decrypted records', unreadable: 'Unreadable records',
+       pageSize: 'Per page', historyPages: 'History pages', previousPage: 'Previous', nextPage: 'Next',
+       lastCheck: 'Last synced', never: 'Not synced yet', configured: 'Ready', notConfigured: 'Set up a private repository and shared key',
       failed: 'The host did not confirm this operation. Check the device settings or refresh before trying again.',
       desktopOnly: 'Open Cup Relay in the local DeepSeek Harness desktop app.',
-      checkFailed: 'The last check reported an error. Review the device settings and connection.',
-      busy: 'Working…', initial: 'Loading local handoffs…', refreshed: 'Local history refreshed.', checked: 'Check complete.',
+      checkFailed: 'Sync failed. Check your connection and repository access. Cached history is unchanged.',
+      busy: 'Working…', initial: 'Loading local handoffs…', refreshed: 'Local history refreshed.', checked: 'History synced.', noNew: 'Synced. No new handoffs.',
       saved: 'Device settings saved.',
       authorization: 'Shared key', authInfo: 'Generate and save a key on the first device. On the other device, enter the same key and save. Keep the key private.',
        device: 'Device name', key: 'Enter an existing shared key', secretHelp: 'Leave blank to keep the saved key.',
@@ -46,7 +48,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       replaceKeyQuestion: 'Replace the saved shared key with the key you entered? Older records will still require their original key.', replaceKey: 'Confirm key replacement',
       confirmKey: 'Confirm new key', keySaved: 'New shared key saved. Keep a private copy before hiding it.',
       checkAuth: 'Check GitHub access', githubReady: 'GitHub access verified', githubUnknown: 'GitHub access not verified',
-      githubHelp: 'Uses the GitHub CLI sign-in on this device.', githubFailed: 'Could not verify GitHub access. Check your local GitHub CLI sign-in and repository permissions.',
+      githubHelp: 'Checks the saved repository using this device’s GitHub CLI sign-in.', githubFailed: 'Could not verify GitHub access. Check your local GitHub CLI sign-in and repository permissions.',
       relaySettings: 'Handoff settings', repo: 'Private handoff repository',
       repoHelp: 'Use the URL or owner/repo of a private GitHub repository. Use the same repository on both devices.',
       invalidRepo: 'Enter a private GitHub repository as owner/repo.',
@@ -77,14 +79,16 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     },
     zh: {
       title: '续杯交接', intro: '在两台电脑之间交接个人工作。',
-      history: '历史记录', settings: '本机设置', refresh: '刷新本地记录', check: '立即检查',
+      history: '历史记录', settings: '本机设置', refresh: '刷新本地缓存', sync: '同步', syncHelp: '从 GitHub 拉取最新交接。',
+      syncing: '同步中…', syncStatus: '正在从 GitHub 拉取交接…',
       project: '旧记录项目', note: '便签',
-      noRecords: '暂无已解密的记录。', records: '已解密记录', unreadable: '无法读取的记录',
-       lastCheck: '上次检查', never: '尚未检查', configured: '已配置', notConfigured: '请配置私有仓库和共享密钥',
+       noRecords: '暂无已解密的记录。', records: '已解密记录', unreadable: '无法读取的记录',
+       pageSize: '每页条数', historyPages: '历史记录分页', previousPage: '上一页', nextPage: '下一页',
+       lastCheck: '上次同步', never: '尚未同步', configured: '已配置', notConfigured: '请配置私有仓库和共享密钥',
       failed: '本机服务未确认操作结果。请检查本机设置，或先刷新状态再重试。',
       desktopOnly: '请在本机 DeepSeek Harness 桌面端打开续杯交接。',
-      checkFailed: '上次检查报错，请检查本机设置和连接。',
-      busy: '处理中…', initial: '正在读取本地交接记录…', refreshed: '本地记录已刷新。', checked: '检查完成。',
+      checkFailed: '未能同步，请检查网络和仓库权限。已有本地记录不受影响。',
+      busy: '处理中…', initial: '正在读取本地交接记录…', refreshed: '本地记录已刷新。', checked: '交接历史已同步。', noNew: '同步完成，没有新交接。',
       saved: '本机设置已保存。',
       authorization: '共享密钥', authInfo: '在第一台设备生成并保存密钥，再到另一台设备输入同一密钥并保存。请妥善保管密钥。',
        device: '设备名称', key: '输入已有共享密钥', secretHelp: '留空保留已保存的密钥。',
@@ -94,7 +98,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       replaceKeyQuestion: '用刚输入的密钥替换已保存的共享密钥？旧记录仍需用原密钥读取。', replaceKey: '确认替换密钥',
       confirmKey: '确认生成', keySaved: '新共享密钥已保存，请在隐藏前妥善留存。',
       checkAuth: '检查 GitHub 访问', githubReady: 'GitHub 访问已验证', githubUnknown: 'GitHub 访问未验证',
-      githubHelp: '使用本机 GitHub CLI 的登录状态。', githubFailed: '无法验证 GitHub 访问，请检查本机 GitHub CLI 登录和仓库权限。',
+      githubHelp: '使用本机 GitHub CLI 的登录状态，检查已保存的仓库。', githubFailed: '无法验证 GitHub 访问，请检查本机 GitHub CLI 登录和仓库权限。',
       relaySettings: '交接设置', repo: '私有交接仓库',
       repoHelp: '填 GitHub 私有仓库的地址或 owner/repo，两台电脑填同一个。',
       invalidRepo: '请输入私有 GitHub 仓库，格式为 owner/repo。',
@@ -126,11 +130,16 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
   };
   const css = `
     .cup-handoff{height:100%;min-height:0;min-width:0;overflow:auto;box-sizing:border-box;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base)}
-    .cup-handoff *{box-sizing:border-box}.cup-handoff .cup-inner{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px)}
-    .cup-handoff h1,.cup-handoff h2,.cup-handoff p{margin:0;overflow-wrap:anywhere}.cup-handoff h1{font-size:25px;font-weight:650}.cup-handoff h2{font-size:17px}
-    .cup-handoff .cup-muted{color:var(--dsw-alias-label-secondary);line-height:1.55}.cup-handoff .cup-head{margin-bottom:7px}
+     .cup-handoff *{box-sizing:border-box}.cup-handoff .cup-inner{max-width:1000px;margin:0 auto;padding:clamp(16px,4vw,44px)}
+     .cup-handoff h1,.cup-handoff h2,.cup-handoff p{margin:0;overflow-wrap:anywhere}.cup-handoff h1{font-size:22px;font-weight:650;line-height:1.25}.cup-handoff h2{font-size:15px}
+     .cup-handoff .cup-muted{color:var(--dsw-alias-label-secondary);line-height:1.55}
+     .cup-handoff .cup-head{display:flex;align-items:center;gap:12px;padding:clamp(14px,2vw,20px);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
+     .cup-handoff .cup-head-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary)}
+     .cup-handoff .cup-title{min-width:0;display:grid;gap:5px}.cup-handoff .cup-state{font-size:12px;padding:4px 8px;border-radius:999px;background:var(--dsw-alias-bg-layer-2)}
     .cup-handoff .cup-stack{display:grid;gap:12px}.cup-handoff .cup-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
-    .cup-handoff .cup-nav{margin:21px 0 14px;border-bottom:1px solid var(--dsw-alias-border-l1);padding-bottom:9px}
+     .cup-handoff .cup-nav{margin:20px 0 16px;border-bottom:1px solid var(--dsw-alias-border-l1);gap:16px}
+     .cup-handoff .cup-nav button{border:0;border-radius:0;border-bottom:2px solid transparent;background:transparent;padding:8px 3px;color:var(--dsw-alias-label-secondary)}
+     .cup-handoff .cup-nav button[aria-current="page"]{border-bottom-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);font-weight:650}
     .cup-handoff .cup-card{padding:16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);min-width:0}
     .cup-handoff .cup-field{display:grid;gap:4px;min-width:0}
     .cup-handoff button,.cup-handoff input,.cup-handoff select,.cup-handoff textarea{font:inherit;color:inherit;min-height:34px;padding:6px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-2)}
@@ -138,11 +147,26 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     .cup-handoff textarea{min-height:12em;resize:vertical}
     .cup-handoff details[open].cup-timers>div{margin-top:12px}
     .cup-handoff button{cursor:pointer}.cup-handoff button:disabled{opacity:.55;cursor:default}
-    .cup-handoff button:hover:not(:disabled),.cup-handoff button.cup-accent,.cup-handoff [aria-current="page"]{border-color:var(--dsw-alias-brand-primary)}
+     .cup-handoff button:hover:not(:disabled),.cup-handoff button.cup-accent,.cup-handoff [aria-current="page"]{border-color:var(--dsw-alias-brand-primary)}
+     .cup-handoff button.cup-accent{font-weight:650}
     .cup-handoff :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
     .cup-handoff progress{width:100%;height:4px;accent-color:var(--dsw-alias-brand-primary)}.cup-handoff .cup-error{color:var(--dsw-alias-state-error-primary)}
     .cup-handoff summary{cursor:pointer;overflow-wrap:anywhere}.cup-handoff dl{margin:10px 0 0;display:grid;gap:10px}
-    .cup-handoff .cup-body{margin-top:10px;white-space:pre-wrap;line-height:1.6}
+     .cup-handoff .cup-body{margin-top:10px;white-space:pre-wrap;line-height:1.7}
+     .cup-handoff .cup-record{padding:0;overflow:hidden}.cup-handoff .cup-record summary{padding:13px 16px;list-style:none;display:flex;align-items:center;gap:10px}
+     .cup-handoff .cup-record summary::-webkit-details-marker{display:none}.cup-handoff .cup-record summary::after{content:'';flex:none;width:6px;height:6px;margin:auto 3px auto auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+     .cup-handoff .cup-record[open] summary::after{transform:rotate(45deg)}.cup-handoff .cup-record summary:hover{background:var(--dsw-alias-bg-layer-2)}
+     .cup-handoff .cup-record summary:focus-visible{outline-offset:-2px}.cup-handoff .cup-record-meta{display:grid;gap:3px;min-width:0}.cup-handoff .cup-record-meta time{font-size:12px;line-height:1.4}
+     .cup-handoff .cup-record-detail{border-top:1px solid var(--dsw-alias-border-l1);padding:0 16px 16px}
+     .cup-handoff .cup-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+     .cup-handoff .cup-sync-heading{display:grid;gap:4px}.cup-handoff .cup-sync-meta{font-size:12px}
+     .cup-handoff .cup-sync{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-inline-size:7em;white-space:nowrap}
+     .cup-handoff .cup-syncing:disabled{opacity:1;cursor:progress}
+     .cup-handoff .cup-spinner{flex:none;animation:cup-relay-sync-spin .8s linear infinite}
+     @keyframes cup-relay-sync-spin{to{transform:rotate(360deg)}}
+     @media(prefers-reduced-motion:reduce){.cup-handoff .cup-spinner{animation:none}}
+     .cup-handoff .cup-pagination{justify-content:space-between}.cup-handoff .cup-pagination select{width:auto}.cup-handoff .cup-pagination label{display:flex;align-items:center;gap:6px}
+     .cup-handoff .cup-pagination [aria-current="page"]{border-color:var(--dsw-alias-brand-primary);font-weight:650}
     .cup-handoff dt{color:var(--dsw-alias-label-secondary)}.cup-handoff dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
   `;
 
@@ -159,21 +183,24 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
     if (!response.ok || result?.ok !== true || !result.value || typeof result.value !== 'object') throw new Error('handoff result');
     return result.value;
   }
-  function Cup({ size = 30 }) {
-    return h('svg', { width: size, height: size, viewBox: '0 0 36 36', fill: 'none', stroke: 'currentColor', strokeWidth: 2,
+   function Cup({ size = 30 }) {
+     return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8,
       strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' },
-      h('path', { d: 'M8 14h16v5.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 8 19.5V14Z' }),
-      h('path', { d: 'M24 15.5h1.9a3.6 3.6 0 0 1 0 7.2h-2.7M7 29h19M13 10c-1.5-1.5 1.5-2.5 0-4M19 10c-1.5-1.5 1.5-2.5 0-4' }));
+       h('path', { d: 'M3 8.5h14v6a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 3 14.5Z' }),
+       h('path', { d: 'M17 10h1.4a3.1 3.1 0 0 1 0 6.2h-1.7M2 22h17M8 5.5V2M12.5 5.5V2' }));
   }
 
   function Page({ t }) {
     const [view, setView] = R.useState('history');
     const [status, setStatus] = R.useState(null);
     const [history, setHistory] = R.useState(null);
+    const [requestedPage, setPage] = R.useState(1);
+    const [pageSize, setPageSize] = R.useState(3);
     const [settings, setSettings] = R.useState(emptySettings);
     const [confirmSettings, setConfirmSettings] = R.useState('');
     const [generated, setGenerated] = R.useState('');
     const [busy, setBusy] = R.useState(false);
+    const [syncing, setSyncing] = R.useState(false);
     const [notice, setNotice] = R.useState(null);
     const [outline, setOutline] = R.useState(null);
     const [draft, setDraft] = R.useState(null);
@@ -212,20 +239,21 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       const timer = setTimeout(hideSecret, 60_000);
       return () => clearTimeout(timer);
     }, [generated]);
-    async function run(task, success, clearNotice = true) {
+    async function run(task, success, clearNotice = true, sync = false) {
       if (active.current) return;
       background.current?.abort();
       const controller = new AbortController();
       active.current = controller;
       if (clearNotice) setNotice(null);
       setBusy(true);
+      setSyncing(sync);
       try {
         const apply = await task((method, args = {}) => rpc(method, args, controller.signal));
         if (!controller.signal.aborted) { if (success) announce(success); apply?.(); }
       } catch (error) {
         if (!controller.signal.aborted) announce(error?.message === 'desktopOnly' ? 'desktopOnly' : 'failed', true, error?.publicMessage);
       } finally {
-        if (active.current === controller) { active.current = null; setBusy(false); }
+        if (active.current === controller) { active.current = null; setBusy(false); setSyncing(false); }
       }
     }
     const load = (method, reset, success) => run(async call => {
@@ -239,16 +267,25 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
         detail = error?.publicMessage;
         records = null;
       }
-      const nextStatus = await call('status');
+      let nextStatus;
+      try { nextStatus = await call('status'); }
+      catch (error) { if (method !== 'check') throw error; }
       return () => {
-        setStatus(nextStatus);
-        if (reset) setSettings(copySettings(nextStatus));
-        if (records) setHistory(records);
-        if (method === 'check' && nextStatus.error) announce('checkFailed', true, detail);
+        if (nextStatus) {
+          setStatus(nextStatus);
+          if (reset) setSettings(copySettings(nextStatus));
+        }
+        if (records) {
+          setHistory(records);
+          if (method === 'check') setPage(1);
+        }
+        if (method === 'check' && !records) announce('checkFailed', true, detail);
         else if (!records) announce('failed', true, detail);
+        else if (method === 'check' && history && !records.unreadable &&
+          records.records.every(record => list(history.records).some(previous => previous.id === record.id))) announce('noNew');
         else if (success) announce(success);
       };
-    });
+    }, null, true, method === 'check');
     R.useEffect(() => {
       void load('history', true);
       return () => { const controller = active.current; active.current = null; controller?.abort(); };
@@ -299,7 +336,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
           setStatus(fresh); setSettings(copySettings(fresh));
           if (key) clearSecrets();
           if (key || changeRepo) {
-            setHistory(null); setOutline(null); setDraft(null); probedOutline.current = '';
+             setHistory(null); setPage(1); setOutline(null); setDraft(null); probedOutline.current = '';
           }
         };
       }, 'saved');
@@ -381,7 +418,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
         }
       });
     }
-    const button = (label, fn, props = {}) => h('button', { type: 'button', onClick: fn, disabled: busy, ...props }, t(label));
+    const button = (label, fn, props = {}, icon = null) => h('button', { type: 'button', onClick: fn, disabled: busy, ...props }, icon, t(label));
     const muted = key => h('p', { className: 'cup-muted' }, t(key));
     const field = (key, child) => h('label', { className: 'cup-field', key }, h('span', null, t(key)), child);
     const input = (key, value, set, props = {}) => field(key, h('input', { value, onChange: e => set(e.target.value), disabled: busy, ...props }));
@@ -419,25 +456,43 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
             button('reloadOutline', () => loadOutline()))));
     }
 
+    const pageCount = Math.max(1,Math.ceil(list(history?.records).filter(record=>record && typeof record==='object').length/pageSize));
+    const page = Math.min(requestedPage,pageCount);
+    R.useEffect(()=>{if(requestedPage>pageCount)setPage(pageCount);},[requestedPage,pageCount]);
+
     function historyView() {
       const records = list(history?.records).filter(record => record && typeof record === 'object').sort(newestFirst);
+      const visible = records.slice((page-1)*pageSize,page*pageSize);
+      const numbers = [...new Set([1,page-1,page,page+1,pageCount])].filter(n=>n>=1&&n<=pageCount).sort((a,b)=>a-b);
       const unreadable = history?.unreadable ?? status?.unreadable;
       return h('section', { className: 'cup-stack', 'aria-label': t('history') },
-        h('div', { className: 'cup-card cup-stack' }, h('div', { className: 'cup-row' },
-          button('check', () => load('check', false, 'checked'), { className: 'cup-accent', disabled: busy || status?.configured !== true }),
-          button('refresh', () => load('history', !status, 'refreshed')),
-          button('checkAuth', checkAuth, { disabled: busy || status?.configured !== true })),
-        status && h('p', { className: 'cup-muted' }, `${t(status.githubReady ? 'githubReady' : 'githubUnknown')}. ${t('githubHelp')}`),
-        h('p', { className: 'cup-muted' }, `${t('lastCheck')}: ${displayDate(status?.checked,status?.settings?.timeZone) || t('never')}`),
-        status?.error && h('p', { className: 'cup-error' }, t('checkFailed')),
+         h('div', { className: 'cup-card cup-stack' }, h('div', { className: 'cup-toolbar' },
+           h('div', { className: 'cup-sync-heading' }, h('h2', null, t('records')), muted('syncHelp')),
+           h('div', { className: 'cup-row' },
+             button(syncing ? 'syncing' : 'sync', () => load('check', false, 'checked'), {
+               className: `cup-accent cup-sync${syncing ? ' cup-syncing' : ''}`, disabled: busy || status?.configured !== true,
+             }, syncing
+               ? h('svg',{className:'cup-spinner',width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round','aria-hidden':true},
+                   h('circle',{cx:12,cy:12,r:9,opacity:.22}),h('path',{d:'M12 3a9 9 0 0 1 9 9'}))
+               : h('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+                   h('path',{d:'M20 4v5h-5M4 20v-5h5M4.9 9a7.5 7.5 0 0 1 12.5-3L20 9M4 15l2.6 3a7.5 7.5 0 0 0 12.5-3'}))),
+             button('refresh', () => load('history', !status, 'refreshed')))),
+        h('p', { className: 'cup-muted cup-sync-meta', role:'status' }, syncing ? t('syncStatus') : `${t('lastCheck')}: ${displayDate(status?.checked,status?.settings?.timeZone) || t('never')}`),
         Number.isInteger(unreadable) && unreadable > 0 && h('p', { className: 'cup-muted' }, `${t('unreadable')}: ${unreadable}`)),
          (draft || status?.outline === 'missing') && h('section', { className: 'cup-card cup-stack', 'aria-label': t('outline') },
            draft ? outlineEditor() : h(R.Fragment, null, muted('outlineInvite'), h('div', { className: 'cup-row' },
              button('createOutline', () => { setDraft({ body: '', revision: null, needsReview: false }); setNotice(null); })))),
-        h('h2', null, t('records')),
-        records.length ? records.map((record, i) => h('details', { className: 'cup-card', key: text(record.id) || `missing-${i}` },
-          h('summary', null, h('strong', null, text(record.author) || t('missing')),
-            ` · ${displayDate(record.date,status?.settings?.timeZone) || t('missing')}`), detail(record))) : history && status?.checked ? muted('noRecords') : null);
+         records.length ? visible.map((record, i) => h('details', { className: 'cup-card cup-record', key: text(record.id) || `missing-${page}-${i}` },
+           h('summary', null, h('span', { className: 'cup-record-meta' }, h('strong', null, text(record.author) || t('missing')),
+             h('time', { className: 'cup-muted', dateTime: date(record.date) }, displayDate(record.date,status?.settings?.timeZone) || t('missing')))),
+           h('div', { className: 'cup-record-detail' }, detail(record)))) : history && status?.checked ? h('div', {className:'cup-card'},muted('noRecords')) : null,
+         records.length>0 && h('div',{className:'cup-row cup-pagination'},
+           h('label',null,t('pageSize'),h('select',{value:pageSize,onChange:e=>{setPageSize(Number(e.target.value));setPage(1);}},[3,5,10].map(n=>h('option',{key:n,value:n},String(n))))),
+           pageCount>1 && h('nav',{className:'cup-row','aria-label':t('historyPages')},
+             button('previousPage',()=>setPage(page-1),{disabled:page===1}),
+             numbers.map((n,i)=>h(R.Fragment,{key:n},i>0&&n-numbers[i-1]>1&&h('span',{'aria-hidden':true},'…'),
+               h('button',{type:'button','aria-current':n===page?'page':undefined,onClick:()=>setPage(n)},String(n)))),
+             button('nextPage',()=>setPage(page+1),{disabled:page===pageCount}))));
     }
     function settingsView() {
       const update = key => value => setSettings(current => ({ ...current, [key]: value }));
@@ -446,7 +501,10 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
       return h('form', { className: 'cup-stack', noValidate: true, onSubmit: saveSettings },
         h('section', { className: 'cup-card cup-stack' }, h('h2', null, t('relaySettings')),
           input('repo', settings.repo, update('repo'), { placeholder: 'owner/repo', maxLength: 250, autoCapitalize: 'none', spellCheck: false, disabled: busy || !!confirmSettings }),
-          muted('repoHelp'), input('author', settings.author, update('author'), { maxLength: 80, disabled: busy || !!confirmSettings }), muted('authorHelp'),
+           muted('repoHelp'), status && h('div',{className:'cup-row'},
+             button('checkAuth', checkAuth, {disabled:busy || !!confirmSettings || status.configured!==true}),
+             h('p',{className:'cup-muted'},t(status.githubReady ? 'githubReady' : 'githubUnknown'))), muted('githubHelp'),
+           input('author', settings.author, update('author'), { maxLength: 80, disabled: busy || !!confirmSettings }), muted('authorHelp'),
           field('timeZone',h('select',{value:settings.timeZone,onChange:e=>update('timeZone')(e.target.value),disabled:busy||!!confirmSettings},
             h('option',{value:'system'},`${t('systemZone')} (${new Intl.DateTimeFormat().resolvedOptions().timeZone})`),
             [...new Set([...zones,...(settings.timeZone==='system'?[]:[settings.timeZone])])].map(z=>h('option',{key:z,value:z},z==='Asia/Shanghai'?t('chinaZone'):z))))),
@@ -471,8 +529,9 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
           : h('div', { className: 'cup-row' }, button('save', undefined, { type: 'submit', className: 'cup-accent', disabled: busy || !status })));
     }
     return h('div', { className: 'cup-handoff' }, h('style', null, css), h('div', { className: 'cup-inner' },
-      h('header', null, h('div', { className: 'cup-row cup-head' }, h(Cup), h('h1', null, t('title')),
-        status && h('span', { className: 'cup-muted' }, t(status.configured ? 'configured' : 'notConfigured'))), muted('intro')),
+       h('header', { className: 'cup-head' }, h('span', {className:'cup-head-icon'}, h(Cup,{size:22})),
+         h('div', {className:'cup-title'}, h('div', {className:'cup-row'},h('h1', null, t('title')),
+           status && h('span', { className: 'cup-muted cup-state' }, t(status.configured ? 'configured' : 'notConfigured'))), muted('intro'))),
        h('nav', { className: 'cup-row cup-nav', 'aria-label': t('title') }, ['history', ...(status?.outline === 'present' ? ['outline'] : []), 'settings'].map(key => button(key, () => {
          if (key === view) return;
          if (revealing.current && active.current) {
@@ -482,7 +541,7 @@ window.__ModuleLoader__.load({ id: 'dsh-cup-relay-handoff', factory(require) {
         if (key === 'history' && !history) void load('history', !status);
         if (key === 'outline') void loadOutline();
        }, { key, disabled: busy && !revealing.current, 'aria-current': view === key ? 'page' : undefined }))),
-      h('div', { className: 'cup-stack' }, busy && h('div', { role: 'status', className: 'cup-stack' },
+       h('div', { className: 'cup-stack' }, busy && !syncing && h('div', { role: 'status', className: 'cup-stack' },
         h('p', { className: 'cup-muted' }, t(status ? 'busy' : 'initial')), h('progress', { 'aria-label': t('busy') })),
       notice && h('p', { role: notice.error ? 'alert' : 'status', className: notice.error ? 'cup-error' : 'cup-muted' },
         t(notice.key), notice.detail && h(R.Fragment, null, h('br'), notice.detail)),

@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "title": { "en": "The Third Cup Plugins", "zh": "第三杯插件" },
+  "plugins": [
+    {
+      "name": "dsh-cup-relay-handoff",
+      "title": { "en": "Cup Relay", "zh": "续杯" },
+      "description": { "en": "Share encrypted personal-work handoffs between DSH desktops.", "zh": "在 DSH 桌面端之间加密交接个人工作。" },
+      "author": "The Third Cup",
+      "icon": "icon.svg",
+      "repository": { "url": "https://github.com/TheThirdCup/cup-relay" },
+      "versions": [
+        {
+          "version": "0.10.0-beta.11",
+          "publishTimestamp": 1797833273,
+          "source": { "type": "git", "url": "https://github.com/TheThirdCup/cup-relay", "commit": "2cebc41022c1b99b4473a698e1679c47a3729fd7" },
+          "engines": { "dsh": "0.3.0-rc.4" }
+        }
+      ]
+    }
+  ]
+}

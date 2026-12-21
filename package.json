@@ -1,0 +1,24 @@
+{
+  "name": "dsh-cup-relay-handoff",
+  "version": "0.10.0-beta.11",
+  "description": "Encrypted personal-work handoffs for DeepSeek Harness Desktop",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/TheThirdCup/cup-relay.git" },
+  "type": "module",
+  "engines": { "node": ">=24", "dsh": "0.3.0-rc.4" },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js", "agent.mjs", "bridge.mjs", "service.mjs", "store.mjs", "gh.mjs",
+    "client.js", "icon.svg", "locale/en.json", "locale/zh.json", "cordis.patch.yml",
+    "README.md", "README.en.md", "LICENSE"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-sidebar"] }
+  }
+}

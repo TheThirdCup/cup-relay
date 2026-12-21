@@ -1,0 +1,4 @@
+- insert:
+    - id: cup-relay-handoff
+      name: dsh-cup-relay-handoff
+      config: {}

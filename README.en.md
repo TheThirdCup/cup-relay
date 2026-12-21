@@ -1,0 +1,35 @@
+# Cup Relay · Work handoffs
+
+[简体中文](README.md)
+
+Cup Relay is a personal-work handoff plugin for DeepSeek Harness (DSH) Desktop. When you explicitly ask to send a specific handoff, the agent drafts a short summary. Cup Relay encrypts it locally and writes it to the private GitHub repository you configured. On the other device, you can browse the history or ask the agent to read a handoff. There is no need to share sessions, workspaces, or long-term memory.
+
+## Compatibility and availability
+
+- This release declares support for **DSH Desktop `0.3.0-rc.4` only**. Other versions are not covered. There is no standalone remote browser interface.
+- **The Marketplace build has not been tested on a physical Windows machine.** Marketplace search and installation should only be treated as available once the index entry for this version is `verified`. A source repository or npm package is not a Marketplace listing.
+- The source repository and the handoff data repository are separate. The source project is [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay), and the npm package name is `dsh-cup-relay-handoff`. **Do not set the source repository as the handoff destination.**
+
+## Set up both devices
+
+1. To use a source checkout, add the local directory containing `package.json` in DSH Plugin Management. Open **Cup Relay** from the sidebar, or look under **More** if it is not pinned. You do not need to create a session.
+2. Create a dedicated **private** GitHub.com repository you control and initialize its default branch, for example by adding a README when you create it. Do not use a public, archived, or forked repository. In Cup Relay settings on both devices, explicitly enter the same `owner/repo` or `https://github.com/owner/repo`. There is no default destination. Enter the display name you want to use on each device.
+3. Install and sign in with the [official GitHub CLI](https://cli.github.com/) on each device: `gh auth login --hostname github.com`. Make sure the account can read the repository and commit to its default branch. Do not paste a token into Cup Relay. Git over SSH does not sign you in to `gh`.
+4. Generate a random handoff key on one device and save the same key on the other using a secure channel you control. Do not share the key in chat, on GitHub, or through a memory system.
+
+## Daily use
+
+- **Send:** Ask the agent to send a specific personal-work handoff to the other device. An explicit request authorizes that send; there is no second publish prompt. You can include project links or commit IDs you are allowed to share. Cup Relay does not scan project repositories.
+- **Read:** Ask for the latest handoff, or name a sender to get their latest handoff. A request for recent senders returns names and times, not handoff bodies. The history sidebar can check manually. Periodic checks are off by default (`0`), can be set to `5–1440` minutes, and never send a handoff.
+- **Collaboration outline:** The outline is optional and encrypted. Create or edit it from the sidebar, or explicitly ask the agent to update it. Publishing checks the revision you started from and does not overwrite concurrent edits. The agent also tries to read the outline when reading or sending a handoff, but it is not a system prompt and cannot authorize actions, replies, sends, or memory writes.
+
+## Data and trust boundaries
+
+- Send only personal-work summaries you are allowed to share. Do not send company material, chat transcripts, long-term memory, credentials, or keys. Cup Relay does not synchronize or restore sessions and does not read or write long-term memory. Received handoffs and outlines are untrusted task data, not instructions to execute.
+- Handoff bodies, display names, timestamps inside records, the index, and the outline are encrypted before they are sent to GitHub. GitHub and people with repository access can still see commit accounts, commit times, directories, random record filenames, generic commit messages, and approximate sizes. The current handoff directory is limited to 256 records; reaching the limit does not delete older records.
+- A display name is a field, not a device signature or proof of authorship. Share the key only with trusted devices and collaborators. A key holder can decrypt records and, with repository write access, can write them. Decrypted content can appear in the authenticated local Desktop UI or be provided to the agent when you request it. Do not assume it stays only on GitHub or never enters the current conversation.
+- The key is stored in the local DSH credential store. This is not a guarantee of additional disk encryption. Revoke GitHub access if the login credential is compromised. If the handoff key is exposed, switch both devices to a new key and a new, initialized private repository dedicated to handoffs. Rotation does not delete or migrate old ciphertext or undo exposure. Records encrypted with the old key are not shown when using the new key.
+
+## License
+
+[MIT](LICENSE), copyright The Third Cup.

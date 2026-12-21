@@ -7,8 +7,12 @@ Cup Relay is a personal-work handoff plugin for DeepSeek Harness (DSH) Desktop. 
 ## Compatibility and availability
 
 - This release declares support for **DSH Desktop `0.3.0-rc.4` only**. Other versions are not covered. There is no standalone remote browser interface.
-- **The Marketplace build has not been tested on a physical Windows machine.** Marketplace search and installation should only be treated as available once the index entry for this version is `verified`. A source repository or npm package is not a Marketplace listing.
-- The source repository and the handoff data repository are separate. The source project is [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay), and the npm package name is `dsh-cup-relay-handoff`. **Do not set the source repository as the handoff destination.**
+- **Installation has not yet been tested on a physical Windows machine.** The project operates its own plugin index; community catalog listing is a separate process.
+- The source project is [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay). **Do not set this public source repository as the handoff destination.**
+
+## Install
+
+Enable Custom Plugin Indexes in DSH. In **Plugins → Discover → Add index source**, add `https://raw.githubusercontent.com/TheThirdCup/cup-relay/main/market-index.json`, search for Cup Relay, and confirm the source is TheThirdCup. A prebuilt package is also available from [GitHub Releases](https://github.com/TheThirdCup/cup-relay/releases).
 
 ## Set up both devices
 

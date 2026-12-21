@@ -7,8 +7,12 @@
 ## 兼容性与分发状态
 
 - 本版本仅声明支持 **DSH Desktop `0.3.0-rc.4`**。不承诺其他版本兼容，也不提供独立的远程浏览入口。
-- **Windows 真机上的市场版尚未验收。** 插件市场是否可搜索、安装，以该版本的市场索引条目验证（`verified`）为准；有源码或 npm 包不等于已上架。
-- 源码仓库与交接数据仓库是两回事。源码项目为 [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay)，npm 包名为 `dsh-cup-relay-handoff`；**不要将源码仓库填作交接目的地**。
+- **Windows 真机安装尚未验收。** 可通过项目自有索引安装；社区目录收录是单独的流程。
+- 源码项目为 [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay)。**不要将公开源码仓库填作交接目的地**。
+
+## 安装
+
+在 DSH 中开启「自定义插件索引」，然后在「插件 → 发现 → 添加索引源」填入 `https://raw.githubusercontent.com/TheThirdCup/cup-relay/main/market-index.json`，搜索「续杯」并确认来源为 TheThirdCup。也可从 [GitHub Releases](https://github.com/TheThirdCup/cup-relay/releases) 获取预构建包。
 
 ## 设置两端
 

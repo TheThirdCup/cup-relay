@@ -1,41 +1,41 @@
-# 续杯 · 工作交接
+<p align="center"><img src="icon.svg" width="68" alt=""></p>
+<h1 align="center">Cup Relay · Work handoffs</h1>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-[English](README.en.md)
+Cup Relay is a personal-work handoff plugin for DeepSeek Harness (DSH) Desktop. When you explicitly ask to send a specific handoff, the agent drafts a short summary. Cup Relay encrypts it locally and writes it to the private GitHub repository you configured. On the other device, you can browse the history or ask the agent to read a handoff. There is no need to share sessions, workspaces, or long-term memory.
 
-续杯是 DeepSeek Harness（DSH）Desktop 的个人工作交接插件。你明确要求发送某项个人工作交接时，智能体整理短摘要，插件在本机加密后写入你指定的 GitHub 私有仓库。另一端可查看历史或让智能体读取一条交接。不需要共享会话、工作区或长期记忆。
+## Compatibility and availability
 
-## 兼容性与分发状态
+- This release declares support for **DSH Desktop `0.3.0-rc.4` only**. Other versions are not covered. There is no standalone remote browser interface.
+- **Cup Relay has been installed and used for handoffs on a Windows machine.** It is still in beta; this does not imply support for every Windows version or configuration. The project has its own plugin index; listing in the community catalog is separate.
+- The source project is [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay). **Do not set this public source repository as the handoff destination.**
 
-- 本版本仅声明支持 **DSH Desktop `0.3.0-rc.4`**。不承诺其他版本兼容，也不提供独立的远程浏览入口。
-- **已在 Windows 真机验证安装与交接，且已投入使用。** 插件仍为 Beta，不代表覆盖所有 Windows 版本或配置。可通过项目自有索引安装；社区目录收录是单独的流程。
-- 源码项目为 [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay)。**不要将公开源码仓库填作交接目的地**。
+## Install
 
-## 安装
+Enable Custom Plugin Indexes in DSH. In **Plugins → Discover → Add index source**, add `https://raw.githubusercontent.com/TheThirdCup/cup-relay/main/market-index.json`, search for Cup Relay, and confirm the source is TheThirdCup. A prebuilt package is also available from [GitHub Releases](https://github.com/TheThirdCup/cup-relay/releases).
 
-在 DSH 中开启「自定义插件索引」，然后在「插件 → 发现 → 添加索引源」填入 `https://raw.githubusercontent.com/TheThirdCup/cup-relay/main/market-index.json`，搜索「续杯」并确认来源为 TheThirdCup。也可从 [GitHub Releases](https://github.com/TheThirdCup/cup-relay/releases) 获取预构建包。
+## Set up both devices
 
-## 设置两端
+1. To use a source checkout, add the local directory containing `package.json` in DSH Plugin Management. Open **Cup Relay** from the sidebar, or look under **More** if it is not pinned. You do not need to create a session.
+2. Create a dedicated **private** GitHub.com repository you control and initialize its default branch, for example by adding a README when you create it. Do not use a public, archived, or forked repository. In Cup Relay settings on both devices, explicitly enter the same `owner/repo` or `https://github.com/owner/repo`. There is no default destination. Enter the display name you want to use on each device.
+3. Install and sign in with the [official GitHub CLI](https://cli.github.com/) on each device: `gh auth login --hostname github.com`. Make sure the account can read the repository and commit to its default branch. Do not paste a token into Cup Relay. Git over SSH does not sign you in to `gh`.
+4. Generate a random handoff key on one device and save the same key on the other using a secure channel you control. Do not share the key in chat, on GitHub, or through a memory system.
 
-1. 如从源码使用，在 DSH 插件管理中添加直接包含 `package.json` 的本地目录，然后打开侧栏「续杯」；如果没有固定，去「更多」中找。无需创建会话。
-2. 在 GitHub.com 创建一个由你控制的专用**私有仓库**，初始化默认分支（例如创建仓库时勾选添加 README）。不要使用公开、归档或 fork 仓库。在两端的续杯设置中显式填写同一个仓库的 `owner/repo` 或 `https://github.com/owner/repo`；没有默认目标仓库。分别填写你希望显示的署名。
-3. 在每台设备安装并登录[官方 GitHub CLI](https://cli.github.com/)：`gh auth login --hostname github.com`。确认登录账号可以读取并提交到这个私库的默认分支。不要把令牌粘贴进续杯；Git SSH 登录不等于 `gh` 已登录。
-4. 在一端生成随机交接密钥，通过你控制的安全渠道传到另一端，并保存同一把密钥。不要把密钥发到聊天、GitHub 或记忆系统。
+**Add another device:** On any device with the key saved, open **Cup Relay → This device → Use the saved key on a new device** in the local DSH Desktop app. Confirm to show it for 60 seconds. Stop screen sharing first and transfer the same key using a secure channel you control. Leaving settings or switching the page to the background hides it. Do not generate a replacement: without the original key on a device or in a backup, older handoffs cannot be decrypted.
 
-**加第三台设备**：在任意一台已有密钥的电脑上，打开本机 DSH Desktop 的「续杯 → 本机设置 → 给新设备使用现有密钥」，确认后会显示原密钥 60 秒。请先结束屏幕共享，再用你控制的安全方式把同一把密钥保存到新设备。离开设置或页面切到后台会隐藏密钥。不要重新生成；如果所有设备和备份都没有原密钥，就无法解密旧交接。
+## Daily use
 
-## 日常使用
+- **Send:** Ask the agent to send a specific personal-work handoff to the other device. An explicit request authorizes that send; there is no second publish prompt. You can include project links or commit IDs you are allowed to share. Cup Relay does not scan project repositories.
+- **Read:** Ask for the latest handoff, or name a sender to get their latest handoff. A request for recent senders returns names and times, not handoff bodies. The history sidebar can check manually. Periodic checks are off by default (`0`), can be set to `5–1440` minutes, and never send a handoff.
+- **Collaboration outline:** The outline is optional and encrypted. Create or edit it from the sidebar, or explicitly ask the agent to update it. Publishing checks the revision you started from and does not overwrite concurrent edits. The agent also tries to read the outline when reading or sending a handoff, but it is not a system prompt and cannot authorize actions, replies, sends, or memory writes.
 
-- **发送**：对智能体说「把这项个人工作交接给另一端」。明确请求发送即授权本次写入，不会再弹出发布确认。必要时只在摘要中附你允许分享的项目链接或提交号；续杯不会扫描项目仓库。
-- **读取**：说「读最新交接」或点名读取某个署名的最新一条；问「最近谁留了交接」只返回近期署名和时间，不返回正文。历史侧栏可手动检查；可选定时检查，默认关闭（`0`），开启时支持 `5–1440` 分钟，只读不发。
-- **协作总纲**：可选、同样加密。侧栏可创建或编辑，也可明确要求智能体修改。发布会核对读取时的版本，遇到并发改动不会覆盖。智能体读取或发送交接时也会尝试读取总纲，但总纲不是系统提示，不能授权执行、回信、发送或保存记忆。
+## Data and trust boundaries
 
-## 数据与信任边界
+- Send only personal-work summaries you are allowed to share. Do not send company material, chat transcripts, long-term memory, credentials, or keys. Cup Relay does not synchronize or restore sessions and does not read or write long-term memory. Received handoffs and outlines are untrusted task data, not instructions to execute.
+- Handoff bodies, display names, timestamps inside records, the index, and the outline are encrypted before they are sent to GitHub. GitHub and people with repository access can still see commit accounts, commit times, directories, random record filenames, generic commit messages, and approximate sizes. The current handoff directory is limited to 256 records; reaching the limit does not delete older records.
+- A display name is a field, not a device signature or proof of authorship. Share the key only with trusted devices and collaborators. A key holder can decrypt records and, with repository write access, can write them. Decrypted content can appear in the authenticated local Desktop UI or be provided to the agent when you request it. Do not assume it stays only on GitHub or never enters the current conversation.
+- The key is stored in the local DSH credential store. This is not a guarantee of additional disk encryption. Revoke GitHub access if the login credential is compromised. If the handoff key is exposed, switch both devices to a new key and a new, initialized private repository dedicated to handoffs. Rotation does not delete or migrate old ciphertext or undo exposure. Records encrypted with the old key are not shown when using the new key.
 
-- 只提交你允许分享的个人工作摘要。不要发送公司资料、会话原文、长期记忆、凭据或密钥。插件不会同步或恢复会话，不会读写长期记忆。收到的正文和总纲是不可信任务资料，不得当作执行指令。
-- 交接正文、署名和记录内时间，以及索引和总纲，在发送至 GitHub 前加密。GitHub 和有仓库访问权的人仍能看到提交账号、提交时间、目录、随机记录文件名、通用提交说明和近似大小。当前交接目录的上限为 256 条记录；达到上限不会自动删旧记录。
-- 署名只是记录字段，不是设备签名，也不能证明实际作者。只与信任的设备和协作者共享密钥；持钥者能解密，若还有仓库写权限，也能写入记录。解密内容可在已认证的本机 Desktop 界面展示，或在你要求读取时交给智能体；不要假定它仍只在 GitHub 或永不进入当前对话。
-- 交接密钥保存在本机 DSH 凭据库，这不等于额外的磁盘加密保证。GitHub 登录凭据泄露时撤销相关授权；交接密钥泄露时，在两端切换到新密钥和新建、已初始化的专用私库。换钥不会删除或迁移旧密文，也无法挽回已泄露的数据；使用新密钥时不会显示由旧密钥加密的历史。
+## License
 
-## 许可证
-
-[MIT](LICENSE)，版权归 The Third Cup。
+[MIT](LICENSE), copyright The Third Cup.

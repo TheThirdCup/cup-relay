@@ -1,6 +1,6 @@
-# Cup Relay · Work handoffs
-
-[简体中文](README.md)
+<p align="center"><img src="icon.svg" width="68" alt=""></p>
+<h1 align="center">Cup Relay · Work handoffs</h1>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 Cup Relay is a personal-work handoff plugin for DeepSeek Harness (DSH) Desktop. When you explicitly ask to send a specific handoff, the agent drafts a short summary. Cup Relay encrypts it locally and writes it to the private GitHub repository you configured. On the other device, you can browse the history or ask the agent to read a handoff. There is no need to share sessions, workspaces, or long-term memory.
 

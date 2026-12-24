@@ -6,7 +6,7 @@ Cup Relay is a personal-work handoff plugin for DeepSeek Harness (DSH) Desktop. 
 
 ## Compatibility and availability
 
-- This release declares support for **DSH Desktop `0.3.0-rc.4` only**. Other versions are not covered. There is no standalone remote browser interface.
+- This release supports **DSH Desktop `0.3.0-rc.4` and `0.3.0-rc.5`**. Other versions are not covered. There is no standalone remote browser interface.
 - **Cup Relay has been installed and used for handoffs on a Windows machine.** It is still in beta; this does not imply support for every Windows version or configuration. The project has its own plugin index; listing in the community catalog is separate.
 - The source project is [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay). **Do not set this public source repository as the handoff destination.**
 

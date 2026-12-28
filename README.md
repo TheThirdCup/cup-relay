@@ -6,7 +6,7 @@ Cup Relay is a personal-work handoff plugin for DeepSeek Harness (DSH) Desktop. 
 
 ## Compatibility and availability
 
-- `0.10.0-beta.14` supports **DSH Desktop `0.4.0-rc.1`**. For DSH Desktop `0.3.0-rc.4` or `0.3.0-rc.5`, use `0.10.0-beta.13`. There is no standalone remote browser interface.
+- `0.10.0-beta.15` declares **DSH Desktop `^0.4.0-rc.1`**: later `0.4.0` prereleases starting at `rc.1` and stable `0.4.x`, but not `0.5.x`. Acceptance by the version check is not a guarantee of compatibility. Windows Desktop `0.4.0-rc.1` is the verified baseline. For `0.3.0-rc.4` or `0.3.0-rc.5`, use `0.10.0-beta.13`. There is no standalone remote browser interface.
 - **Cup Relay has been installed and used for handoffs on a Windows machine.** It is still in beta; this does not imply support for every Windows version or configuration. The project has its own plugin index; listing in the community catalog is separate.
 - The source project is [TheThirdCup/cup-relay](https://github.com/TheThirdCup/cup-relay). **Do not set this public source repository as the handoff destination.**
 
@@ -24,6 +24,8 @@ Enable Custom Plugin Indexes in DSH. In **Plugins → Discover → Add index sou
 **Add another device:** On any device with the key saved, open **Cup Relay → This device → Use the saved key on a new device** in the local DSH Desktop app. Confirm to show it for 60 seconds. Stop screen sharing first and transfer the same key using a secure channel you control. Leaving settings or switching the page to the background hides it. Do not generate a replacement: without the original key on a device or in a backup, older handoffs cannot be decrypted.
 
 ## Daily use
+
+**After a DSH update:** Confirm Cup Relay is loaded in Plugin Management and open its history in DSH Desktop to verify a read. From a source checkout, run `npm test` and `npm run smoke:upgrade -- http://127.0.0.1:<DSH-port>` using your local DSH port. The latter checks that an unauthenticated request is denied; it does not read or send handoffs. If those checks fail, investigate before resuming use; do not bypass the version check.
 
 - **Send:** Ask the agent to send a specific personal-work handoff to the other device. An explicit request authorizes that send; there is no second publish prompt. You can include project links or commit IDs you are allowed to share. Cup Relay does not scan project repositories.
 - **Read:** Ask for the latest handoff, or name a sender to get their latest handoff. A request for recent senders returns names and times, not handoff bodies. The history sidebar can check manually. Periodic checks are off by default (`0`), can be set to `5–1440` minutes, and never send a handoff.

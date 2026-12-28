@@ -2,7 +2,7 @@ import {createHandoff} from './service.mjs';
 import {registerHandoffBridge} from './bridge.mjs';
 import {handoffSendTool,handoffReadTool,handoffOutlineTool} from './agent.mjs';
 
-export const inject = ['credentials','webServer','connection.authentication','tools'];
+export const inject = ['credentials','webServer','connection:authentication','tools'];
 
 export function apply(ctx) {
   const service=createHandoff(ctx.credentials);

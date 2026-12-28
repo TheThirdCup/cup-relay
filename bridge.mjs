@@ -1,4 +1,4 @@
-/** Global, Desktop-only entry point for the owner UI (DSH 0.3.0-rc.4). */
+/** Global, Desktop-only entry point for the owner UI. */
 export const HANDOFF_RPC_PATH = '/cup-relay-handoff/rpc';
 
 const MAX_REQUEST_BYTES = 128 * 1024;
@@ -88,10 +88,10 @@ async function readRequest(req) {
   return { body };
 }
 
-/** Requires `webServer` and `connection.authentication` in the Host inject list. */
+/** Requires `webServer` and `connection:authentication` in the Host inject list. */
 export function registerHandoffBridge(ctx, dispatch) {
   if (typeof dispatch !== 'function') throw new TypeError('handoff dispatcher is required');
-  const authentication = ctx['connection.authentication'];
+  const authentication = ctx.get('connection:authentication');
   if (typeof authentication?.authenticate !== 'function') throw new TypeError('DSH authentication service is required');
   return ctx.effect(() => {
     let active = true;

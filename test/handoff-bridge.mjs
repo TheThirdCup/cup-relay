@@ -19,13 +19,13 @@ function fixture(dispatch) {
   const dispose = registerHandoffBridge({
     effect(install) {return install();},
     webServer: {register(value) {route = value; return () => {removed = true;};}},
-    'connection.authentication': {
+    get(key) { assert.equal(key, 'connection:authentication'); return {
       authenticate({headers}) {
         admissions++;
         assert.deepEqual(Object.keys(headers), ['cookie']);
         return headers.cookie === DESKTOP_COOKIE ? {peer: trustedOwner} : {rejection: 401};
       },
-    },
+    }; },
   }, async (method, args) => {
     calls.push([method, args]);
     return dispatch ? dispatch(method, args) : {records: ['demo']};

@@ -11,6 +11,12 @@
       "repository": { "url": "https://github.com/TheThirdCup/cup-relay" },
       "versions": [
         {
+          "version": "0.10.0-beta.15",
+          "publishTimestamp": 1798423357,
+          "source": { "type": "git", "url": "https://github.com/TheThirdCup/cup-relay", "commit": "ed4d59c456b65210490c330451fadd85cfc1f0c0" },
+          "engines": { "dsh": "^0.4.0-rc.1" }
+        },
+        {
           "version": "0.10.0-beta.14",
           "publishTimestamp": 1798422429,
           "source": { "type": "git", "url": "https://github.com/TheThirdCup/cup-relay", "commit": "171b540e00883456577720f035efe408aa1230e5" },
